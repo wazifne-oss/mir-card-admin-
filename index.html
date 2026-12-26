@@ -1,0 +1,462 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>MIR CARD — لوحة الإدارة</title>
+<style>
+*{box-sizing:border-box}
+:root{--bg:#f3f7f4;--card:#fff;--txt:#14231b;--mut:#64766b;--acc:#059669;--acc2:#10b981;--accD:#047857;--line:#e2ece5;--red:#dc2626;--amber:#d97706;--r:18px;--sh:0 6px 20px rgba(16,70,45,.07)}
+body{margin:0;font-family:system-ui,-apple-system,"Segoe UI",Tahoma,Arial,sans-serif;background:linear-gradient(180deg,#f7fbf8,var(--bg));color:var(--txt)}
+header{background:linear-gradient(120deg,#10b981,#059669 55%,#047857);color:#fff;padding:18px 20px;display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.logo{width:54px;height:54px;border-radius:16px;background:#fff;color:var(--accD);display:grid;place-items:center;font-weight:900;font-size:20px;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+header h1{margin:0;font-size:22px}header p{margin:3px 0 0;color:#d1fae5;font-size:13.5px}
+.demo{margin-inline-start:auto;background:#fef3c7;color:#92400e;border:1px solid #fde68a;padding:6px 12px;border-radius:999px;font-size:12.5px;font-weight:800}
+.layout{display:flex;align-items:flex-start;max-width:1240px;margin:0 auto}
+nav{position:sticky;top:0;width:220px;flex:none;padding:18px 12px;display:flex;flex-direction:column;gap:6px}
+nav button{border:0;background:transparent;text-align:right;padding:12px 14px;border-radius:14px;font-size:15px;cursor:pointer;font-family:inherit;color:var(--txt);display:flex;justify-content:space-between;align-items:center}
+nav button.on{background:#dcfce7;color:var(--accD);font-weight:900}
+.nbadge{background:var(--red);color:#fff;font-size:11px;font-weight:800;min-width:20px;height:20px;line-height:20px;text-align:center;border-radius:999px;padding:0 6px}
+main{flex:1;min-width:0;padding:18px 16px 60px}
+.view{display:none}.view.on{display:block}
+.card{background:var(--card);border:1px solid #edf3ef;border-radius:var(--r);padding:18px;margin-bottom:14px;box-shadow:var(--sh)}
+.card h2{margin:0 0 8px;font-size:18px}.mut{color:var(--mut);font-size:13.5px;line-height:1.7}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.stat{background:var(--card);border:1px solid #edf3ef;border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.stat strong{display:block;font-size:24px;color:var(--accD)}.stat small{color:var(--mut)}
+.row{display:flex;gap:10px;flex-wrap:wrap}.row>*{flex:1;min-width:130px}
+label{display:block;font-size:13px;font-weight:700;margin:12px 0 5px}
+input,select,textarea{width:100%;padding:12px;border-radius:13px;border:1px solid var(--line);background:#f8fbf9;color:var(--txt);font-size:15px;outline:none;font-family:inherit}
+input:focus,select:focus,textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px rgba(16,185,129,.18)}
+.btn{border:0;border-radius:14px;background:linear-gradient(120deg,var(--acc2),var(--acc));color:#fff;padding:12px 18px;font-size:15px;font-weight:900;cursor:pointer;font-family:inherit;box-shadow:0 8px 18px rgba(5,150,105,.25)}
+.btn2{background:#fff;color:var(--txt);border:1px solid var(--line);box-shadow:none}
+.btnRed{background:#fee2e2;color:#b91c1c;box-shadow:none}
+.btnSm{padding:8px 13px;font-size:13.5px;border-radius:11px}
+.btn:active{transform:scale(.98)}
+.item{border:1px solid var(--line);border-radius:15px;padding:14px;margin-bottom:10px;background:#fbfdfc}
+.item .top{display:flex;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.badge{display:inline-block;padding:3px 10px;border-radius:999px;font-size:12px;font-weight:800}
+.ok{background:#dcfce7;color:#166534}.low{background:#fef3c7;color:#92400e}.out{background:#fee2e2;color:#b91c1c}.info{background:#dbeafe;color:#1d4ed8}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{padding:9px 6px;border-bottom:1px solid var(--line);text-align:right;vertical-align:middle}
+th{color:var(--mut);font-size:12.5px}
+td input{padding:8px;font-size:14px;min-width:76px}
+.pos{color:var(--accD);font-weight:800}.neg{color:#b91c1c;font-weight:800}
+.toast{position:fixed;bottom:24px;left:50%;transform:translateX(-50%) translateY(20px);background:#065f46;color:#fff;padding:13px 22px;border-radius:16px;font-weight:800;opacity:0;pointer-events:none;transition:.25s;z-index:60;max-width:92%;text-align:center;box-shadow:0 12px 30px rgba(0,0,0,.25)}
+.toast.show{opacity:1;transform:translateX(-50%)}
+.bannerPrev{background:linear-gradient(120deg,#ecfdf5,#d1fae5);border:1px solid #a7f3d0;border-radius:var(--r);padding:16px;color:#14532d}
+.bannerPrev b{font-size:18px}.bannerPrev p{margin:6px 0 0;color:#3f6212}
+pre{white-space:pre-wrap;background:#f8fbf9;border:1px dashed #6ee7b7;border-radius:15px;padding:15px;font-family:inherit;line-height:1.9}
+.empty{text-align:center;color:var(--mut);padding:22px 10px}
+@media(max-width:820px){
+ .layout{flex-direction:column}
+ nav{position:sticky;top:0;z-index:20;width:100%;flex-direction:row;overflow-x:auto;background:#fffffff2;backdrop-filter:blur(8px);padding:10px;border-bottom:1px solid var(--line)}
+ nav button{white-space:nowrap;padding:9px 13px}
+ .stats{grid-template-columns:1fr 1fr}
+ main{width:100%;padding:14px 12px 50px}
+ .tblWrap{overflow-x:auto}
+}
+</style>
+</head>
+<body>
+<div id="adminLogin" style="position:fixed;inset:0;z-index:999;background:linear-gradient(160deg,#10b981,#059669 55%,#047857);display:flex;align-items:center;justify-content:center;padding:20px">
+ <form id="loginForm" style="background:#fff;border-radius:24px;padding:30px 26px;width:100%;max-width:360px;text-align:center;box-shadow:0 24px 60px rgba(0,0,0,.25)">
+  <div style="width:64px;height:64px;margin:0 auto 14px;border-radius:18px;background:linear-gradient(135deg,#10b981,#047857);color:#fff;display:grid;place-items:center;font-weight:900;font-size:24px">MC</div>
+  <h1 style="margin:0 0 6px;font-size:21px;color:#14231b">MIR CARD — لوحة الإدارة</h1>
+  <p style="margin:0 0 18px;color:#64766b;font-size:14px">أدخل كلمة السر للدخول</p>
+  <input id="loginPass" type="password" inputmode="numeric" autocomplete="current-password" placeholder="كلمة السر" style="width:100%;padding:14px;border:1px solid #e2ece5;border-radius:14px;font-size:17px;text-align:center;outline:none;font-family:inherit">
+  <p id="loginErr" style="display:none;color:#dc2626;font-size:14px;font-weight:700;margin:12px 0 0">كلمة السر غلط، حاول تاني</p>
+  <button type="submit" style="width:100%;margin-top:16px;padding:15px;border:0;border-radius:14px;background:linear-gradient(120deg,#10b981,#059669);color:#fff;font-size:16.5px;font-weight:900;cursor:pointer;font-family:inherit">دخول</button>
+ </form>
+</div>
+<script>
+(function(){var g=document.getElementById('adminLogin');
+ if(sessionStorage.getItem('mirAdminAuth')==='1'){g.style.display='none';return;}
+ document.body.style.overflow='hidden';
+ document.getElementById('loginForm').addEventListener('submit',function(e){e.preventDefault();
+  if(document.getElementById('loginPass').value==='1234'){sessionStorage.setItem('mirAdminAuth','1');g.style.display='none';document.body.style.overflow='';}
+  else{document.getElementById('loginErr').style.display='block';document.getElementById('loginPass').value='';document.getElementById('loginPass').focus();}});
+ setTimeout(function(){document.getElementById('loginPass').focus();},100);})();
+</script>
+
+<header>
+  <div class="logo">MC</div>
+  <div><h1>MIR CARD — لوحة الإدارة</h1><p>ألعاب • كروت • رصيد ليبيانا والمدار • تأكيد دفع يدوي</p></div>
+  <span class="demo">بيانات تجريبية</span>
+</header>
+<div class="layout">
+<nav id="nav">
+  <button data-v="dash" class="on" onclick="show('dash')">📊 لوحة المعلومات</button>
+  <button data-v="topups" onclick="show('topups')">💳 شحن المحفظة <span class="nbadge" id="nbTop" style="display:none"></span></button>
+  <button data-v="orders" onclick="show('orders')">🧾 تنفيذ الطلبات <span class="nbadge" id="nbOrd" style="display:none"></span></button>
+  <button data-v="products" onclick="show('products')">🛒 المنتجات والأسعار</button>
+  <button data-v="coupons" onclick="show('coupons')">🎟️ الكوبونات</button>
+  <button data-v="banner" onclick="show('banner')">🖼️ بنر العرض</button>
+  <button data-v="api" onclick="show('api')">🔌 ربط API المزوّد</button>
+  <button data-v="report" onclick="show('report')">📋 تقرير اليوم</button>
+</nav>
+<main>
+
+<section id="v-dash" class="view on">
+  <div class="stats">
+    <div class="stat"><strong id="stSales">0</strong><small>مبيعات منفذة اليوم (د.ل)</small></div>
+    <div class="stat"><strong id="stOrders">0</strong><small>طلبات اليوم</small></div>
+    <div class="stat"><strong id="stPending">0</strong><small>بانتظار التنفيذ / الموافقة</small></div>
+    <div class="stat"><strong id="stProfit">0</strong><small>أرباح اليوم التقديرية (د.ل)</small></div>
+  </div>
+  <div class="card" style="margin-top:14px"><h2>⚠️ تنبيه مخزون منخفض</h2><div id="lowStock"></div></div>
+  <div class="card"><h2>آخر النشاط</h2><div id="recent"></div></div>
+  <div class="card"><h2>البيانات التجريبية</h2><p class="mut">كل الأرقام والطلبات هنا تجريبية وتتحفظ في هذا المتصفح بس. الدفع من الزبون يدوي: يحوّل، يكتب المرجع، وانت توافق هنا بعد ما تتأكد إن التحويل وصلك.</p>
+  <button class="btn btn2" onclick="resetDemo()">إرجاع البيانات التجريبية</button></div>
+</section>
+
+<section id="v-topups" class="view">
+  <div class="card"><h2>طلبات شحن محفظة بانتظار الموافقة</h2>
+  <p class="mut">تأكيد يدوي: تأكد أولاً إن تحويل الزبون وصلك فعلاً (رصيد ليبيانا/المدار أو غيره)، وبعدها وافق. الموافقة تضيف المبلغ لمحفظة الزبون في النسخة الحقيقية.</p>
+  <div id="topupList"></div></div>
+  <div class="card"><h2>آخر قرارات الشحن</h2><div id="topupHistory"></div></div>
+</section>
+
+<section id="v-orders" class="view">
+  <div class="card"><h2>تنفيذ الطلبات</h2>
+  <p class="mut">للطلبات اليدوية: نفّذ عند المزوّد أو من مخزونك، واكتب الكود أو المرجع هنا قبل الإتمام. طلبات الكروت ما تتمش من غير كود.</p>
+  <div class="row" style="margin-bottom:12px"><input id="ordSearch" type="search" placeholder="ابحث برقم الطلب أو المنتج أو الزبون..." oninput="render()">
+  <select id="ordFilter" onchange="render()"><option value="open">المفتوحة بس</option><option value="all">كل الطلبات</option><option value="done">المنتهية</option><option value="rejected">المرفوضة</option></select></div>
+  <div id="orderList"></div></div>
+</section>
+
+<section id="v-products" class="view">
+  <div class="card"><h2>المنتجات والأسعار</h2>
+  <div class="row" style="margin-bottom:12px"><input id="prodSearch" type="search" placeholder="ابحث عن منتج..." oninput="render()">
+  <select id="prodCat" onchange="render()"><option value="all">كل التصنيفات</option><option value="games">ألعاب</option><option value="cards">كروت</option><option value="telecom">اتصالات</option><option value="power">كهرباء</option></select></div>
+  <div class="tblWrap"><table><thead><tr><th>المنتج</th><th>سعر البيع</th><th>التكلفة</th><th>الهامش</th><th>المخزون</th><th>ظاهر؟</th><th></th></tr></thead>
+  <tbody id="prodRows"></tbody></table></div></div>
+  <div class="card"><h2>إضافة منتج</h2>
+    <label for="npName">اسم المنتج</label><input id="npName" placeholder="مثال: شدات ببجي 325 UC">
+    <div class="row">
+      <div><label for="npCat">التصنيف</label><select id="npCat"><option value="games">ألعاب</option><option value="cards">كروت</option><option value="telecom">اتصالات</option><option value="power">كهرباء</option></select></div>
+      <div><label for="npNeed">يحتاج من الزبون</label><select id="npNeed"><option value="player">معرّف لاعب</option><option value="phone">رقم هاتف</option><option value="meter">رقم عداد</option><option value="none">كود بس</option></select></div>
+    </div>
+    <div class="row">
+      <div><label for="npPrice">سعر البيع (د.ل)</label><input id="npPrice" type="number" min="0" step="0.5"></div>
+      <div><label for="npCost">التكلفة (د.ل)</label><input id="npCost" type="number" min="0" step="0.5"></div>
+      <div><label for="npStock">المخزون</label><input id="npStock" type="number" min="0" step="1"></div>
+    </div>
+    <button class="btn" style="margin-top:16px" onclick="addProduct()">+ أضف المنتج</button>
+  </div>
+</section>
+
+<section id="v-coupons" class="view">
+  <div class="card"><h2>الكوبونات</h2><div id="couponList"></div>
+    <div class="row">
+      <div><label for="cpCode">الكود</label><input id="cpCode" placeholder="مثال: MIR10"></div>
+      <div><label for="cpOff">الخصم % (1–50)</label><input id="cpOff" type="number" min="1" max="50"></div>
+      <div><label for="cpScope">يشتغل على</label><select id="cpScope"><option value="all">كل المنتجات</option><option value="games">الألعاب بس</option><option value="cards">الكروت بس</option><option value="telecom">الاتصالات بس</option><option value="power">الكهرباء بس</option></select></div>
+    </div>
+    <label for="cpDesc">الوصف</label><input id="cpDesc" maxlength="80" placeholder="مثال: خصم على الألعاب">
+    <button class="btn" style="margin-top:16px" onclick="addCoupon()">+ أضف كوبون</button>
+  </div>
+</section>
+
+<section id="v-banner" class="view">
+  <div class="card"><h2>بنر العرض في المتجر</h2>
+    <label for="bnTitle">العنوان</label><input id="bnTitle" maxlength="80">
+    <label for="bnText">النص</label><input id="bnText" maxlength="160">
+    <button class="btn" style="margin-top:16px" onclick="saveBanner()">احفظ البنر</button>
+    <p class="mut" style="margin-top:16px">معاينة:</p>
+    <div class="bannerPrev"><b id="bnPrevT"></b><p id="bnPrevX"></p></div>
+  </div>
+</section>
+
+<section id="v-api" class="view">
+  <div class="card"><h2>ربط مزوّد الأكواد (API)</h2>
+    <p class="mut">الـAPI ينفّذ الطلبات تلقائياً ويخصم من رصيدك عند المزوّد، ويجيب المنتجات وأسعار الجملة. هو <b>مش</b> وسيلة دفع من الزبون؛ دفع الزبون يدوي ويتأكد في قسم شحن المحفظة.</p>
+    <p id="apiStatus"></p>
+    <label for="apiName">اسم المزوّد</label><input id="apiName" placeholder="Omnex Store">
+    <label for="apiUrl">رابط الـAPI</label><input id="apiUrl" dir="ltr" placeholder="https://...">
+    <label for="apiKey">مفتاح الربط</label><input id="apiKey" type="password" dir="ltr" placeholder="••••••••" autocomplete="off">
+    <div class="row" style="margin-top:16px"><button class="btn" onclick="saveApi()">احفظ الربط</button><button class="btn btn2" onclick="testApi()">اختبر الاتصال</button><button class="btn btnRed" onclick="unlinkApi()">افصل الربط</button></div>
+    <p class="mut" style="margin-top:14px">⚠️ تنبيه أمان: في النسخة الحقيقية المفتاح يتحفظ في <b>الخادم فقط</b>، مش في التطبيق ولا في صفحة الإدارة، عشان ما يتسرقش ويُستعمل على حسابك. الاختبار هنا تجريبي لحدي ما يوصل شرح الـAPI الرسمي من المزوّد.</p>
+  </div>
+</section>
+
+<section id="v-report" class="view">
+  <div class="card"><h2>تقرير اليوم</h2>
+    <pre id="reportTxt"></pre>
+    <button class="btn" onclick="copyReport()">نسخ التقرير (واتساب)</button>
+  </div>
+</section>
+
+</main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+"use strict";
+var KEY="mirCardAdminV1";
+function $(id){return document.getElementById(id);}
+function esc(s){return String(s==null?"":s).replace(/[&<>"']/g,function(c){return{"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];});}
+function money(n){return (Math.round(n*100)/100).toLocaleString("ar-u-nu-latn")+" د.ل";}
+function today(t){var d=new Date(t),n=new Date();return d.getFullYear()===n.getFullYear()&&d.getMonth()===n.getMonth()&&d.getDate()===n.getDate();}
+function when(t){return new Date(t).toLocaleString("ar-u-nu-latn",{day:"numeric",month:"numeric",hour:"2-digit",minute:"2-digit"});}
+var CATS={games:"ألعاب",cards:"كروت",telecom:"اتصالات",power:"كهرباء"};
+function seed(){
+ var now=Date.now(),h=3600000;
+ return {
+  products:[
+   {id:"p1",name:"شدات ببجي 60 UC",cat:"games",need:"player",price:9,cost:7.5,stock:25,hidden:false},
+   {id:"p2",name:"شدات ببجي 325 UC",cat:"games",need:"player",price:42,cost:36,stock:12,hidden:false},
+   {id:"p3",name:"جواهر فري فاير 100",cat:"games",need:"player",price:8,cost:6.5,stock:30,hidden:false},
+   {id:"p4",name:"روبوكس 400",cat:"games",need:"player",price:38,cost:33,stock:8,hidden:false},
+   {id:"p5",name:"موبايل ليجندز 86 ألماسة",cat:"games",need:"player",price:11,cost:9,stock:3,hidden:false},
+   {id:"p6",name:"eFootball عملات 550",cat:"games",need:"player",price:35,cost:30,stock:0,hidden:false},
+   {id:"p7",name:"بطاقة PlayStation ‏10$",cat:"cards",need:"none",price:68,cost:61,stock:10,hidden:false},
+   {id:"p8",name:"بطاقة iTunes / App Store ‏10$",cat:"cards",need:"none",price:66,cost:60,stock:14,hidden:false},
+   {id:"p9",name:"بطاقة Google Play ‏10$",cat:"cards",need:"none",price:65,cost:59,stock:9,hidden:false},
+   {id:"p10",name:"رصيد ليبيانا 10 د.ل",cat:"telecom",need:"phone",price:10.5,cost:10,stock:50,hidden:false},
+   {id:"p11",name:"رصيد المدار 10 د.ل",cat:"telecom",need:"phone",price:10.5,cost:10,stock:50,hidden:false},
+   {id:"p12",name:"رصيد ليبيانا 20 د.ل",cat:"telecom",need:"phone",price:21,cost:20,stock:40,hidden:false},
+   {id:"p13",name:"رصيد المدار 20 د.ل",cat:"telecom",need:"phone",price:21,cost:20,stock:2,hidden:false},
+   {id:"p14",name:"شحن عداد كهرباء 20 د.ل",cat:"power",need:"meter",price:21,cost:20,stock:99,hidden:false}
+  ],
+  topups:[
+   {id:"T-1042",customer:"زبون تجريبي ١",amount:50,method:"تحويل رصيد ليبيانا — يدوي",ref:"091-DEMO-7781",status:"pending",at:now-0.5*h},
+   {id:"T-1041",customer:"زبون تجريبي ٢",amount:30,method:"تحويل رصيد المدار — يدوي",ref:"092-DEMO-3310",status:"pending",at:now-2*h},
+   {id:"T-1040",customer:"زبون تجريبي ٣",amount:100,method:"تحويل رصيد ليبيانا — يدوي",ref:"091-DEMO-9012",status:"approved",at:now-5*h,decidedAt:now-4.8*h}
+  ],
+  orders:[
+   {id:"O-2081",name:"شدات ببجي 325 UC",cat:"games",need:"player",target:"5123456789",customer:"زبون تجريبي ١",price:42,cost:36,status:"received",at:now-0.4*h},
+   {id:"O-2080",name:"بطاقة iTunes / App Store ‏10$",cat:"cards",need:"none",target:"",customer:"زبون تجريبي ٢",price:66,cost:60,status:"received",at:now-1.2*h},
+   {id:"O-2079",name:"رصيد المدار 20 د.ل",cat:"telecom",need:"phone",target:"0921234567",customer:"زبون تجريبي ٣",price:21,cost:20,status:"done",code:"REF-DEMO-5521",at:now-3*h,doneAt:now-2.8*h},
+   {id:"O-2078",name:"جواهر فري فاير 100",cat:"games",need:"player",target:"987654321",customer:"زبون تجريبي ٤",price:8,cost:6.5,status:"done",code:"REF-DEMO-5520",at:now-6*h,doneAt:now-5.7*h},
+   {id:"O-2077",name:"شدات ببجي 60 UC",cat:"games",need:"player",target:"111222333",customer:"زبون تجريبي ٥",price:9,cost:7.5,status:"rejected",rejectReason:"معرّف اللاعب غير صحيح",at:now-8*h,doneAt:now-7.9*h}
+  ],
+  coupons:[
+   {code:"MIR10",off:10,scope:"games",desc:"خصم 10% على الألعاب",active:true},
+   {code:"WELCOME5",off:5,scope:"all",desc:"خصم ترحيبي 5%",active:true}
+  ],
+  banner:{t:"شحنك يوصل وانت في مكانك",x:"ليبيانا والمدار معاً، ووقت التنفيذ والإلغاء والإرجاع باينين قبل الطلب."},
+  api:{name:"Omnex Store",url:"",key:"",linked:false}
+ };
+}
+var S;
+try{S=JSON.parse(localStorage.getItem(KEY))||seed();}catch(e){S=seed();}
+if(!S.products||!S.orders||!S.topups)S=seed();
+function save(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){}}
+var toastTimer;
+function toast(msg){var t=$("toast");t.textContent=msg;t.classList.add("show");clearTimeout(toastTimer);toastTimer=setTimeout(function(){t.classList.remove("show");},2600);}
+function show(v){
+ document.querySelectorAll(".view").forEach(function(s){s.classList.toggle("on",s.id==="v-"+v);});
+ document.querySelectorAll("#nav button").forEach(function(b){b.classList.toggle("on",b.dataset.v===v);});
+ window.scrollTo({top:0});
+}
+function badge(st){
+ return st==="pending"||st==="received"?'<span class="badge low">بانتظار التنفيذ</span>':
+  st==="approved"||st==="done"?'<span class="badge ok">تم ✅</span>':
+  '<span class="badge out">مرفوض</span>';
+}
+function render(){
+ var doneToday=S.orders.filter(function(o){return o.status==="done"&&today(o.doneAt||o.at);});
+ var sales=doneToday.reduce(function(a,o){return a+o.price;},0);
+ var profit=doneToday.reduce(function(a,o){return a+(o.price-o.cost);},0);
+ var pendTop=S.topups.filter(function(t){return t.status==="pending";});
+ var pendOrd=S.orders.filter(function(o){return o.status==="received";});
+ $("stSales").textContent=Math.round(sales*100)/100;
+ $("stOrders").textContent=S.orders.filter(function(o){return today(o.at);}).length;
+ $("stPending").textContent=pendTop.length+pendOrd.length;
+ $("stProfit").textContent=Math.round(profit*100)/100;
+ $("nbTop").style.display=pendTop.length?"":"none";$("nbTop").textContent=pendTop.length;
+ $("nbOrd").style.display=pendOrd.length?"":"none";$("nbOrd").textContent=pendOrd.length;
+ var low=S.products.filter(function(p){return !p.hidden&&p.stock<=3;});
+ $("lowStock").innerHTML=low.length?low.map(function(p){
+   return '<div class="item"><div class="top"><b>'+esc(p.name)+'</b>'+(p.stock===0?'<span class="badge out">نفد</span>':'<span class="badge low">باقي '+p.stock+'</span>')+'</div></div>';
+ }).join(""):'<p class="empty">المخزون كويس، ما فيش تنبيهات ✅</p>';
+ var recent=S.orders.slice().sort(function(a,b){return b.at-a.at;}).slice(0,5);
+ $("recent").innerHTML=recent.length?recent.map(function(o){
+   return '<div class="item"><div class="top"><span><b>'+esc(o.name)+'</b> <small class="mut">'+esc(o.id)+' • '+when(o.at)+'</small></span><span>'+money(o.price)+' '+badge(o.status)+'</span></div></div>';
+ }).join(""):'<p class="empty">ما فيش نشاط بعد.</p>';
+ // topups
+ $("topupList").innerHTML=pendTop.length?pendTop.map(function(t){
+   return '<div class="item"><div class="top"><span><b>'+money(t.amount)+'</b> — '+esc(t.customer)+'<br><small class="mut">'+esc(t.method)+' • مرجع: '+esc(t.ref)+' • '+esc(t.id)+' • '+when(t.at)+'</small></span>'+badge(t.status)+'</div>'+
+   '<div class="row" style="margin-top:12px"><button class="btn btnSm" onclick="decideTopup(\''+t.id+'\',true)">✅ تأكدت من التحويل — وافق</button>'+
+   '<button class="btn btnRed btnSm" onclick="decideTopup(\''+t.id+'\',false)">رفض</button></div></div>';
+ }).join(""):'<p class="empty">ما فيش طلبات شحن بانتظار الموافقة ✅</p>';
+ var th=S.topups.filter(function(t){return t.status!=="pending";}).slice(0,8);
+ $("topupHistory").innerHTML=th.length?th.map(function(t){
+   return '<div class="item"><div class="top"><span><b>'+money(t.amount)+'</b> — '+esc(t.customer)+'<br><small class="mut">'+esc(t.method)+' • مرجع: '+esc(t.ref)+'</small></span>'+badge(t.status)+'</div></div>';
+ }).join(""):'<p class="empty">ما فيش قرارات سابقة.</p>';
+ // orders
+ var q=($("ordSearch").value||"").trim().toLowerCase(),f=$("ordFilter").value;
+ var ords=S.orders.filter(function(o){
+   if(f==="open"&&o.status!=="received")return false;
+   if(f==="done"&&o.status!=="done")return false;
+   if(f==="rejected"&&o.status!=="rejected")return false;
+   if(q&&(o.id+" "+o.name+" "+o.customer+" "+(o.target||"")).toLowerCase().indexOf(q)<0)return false;
+   return true;
+ }).sort(function(a,b){return b.at-a.at;});
+ $("orderList").innerHTML=ords.length?ords.map(function(o){
+   var h='<div class="item"><div class="top"><span><b>'+esc(o.name)+'</b> <small class="mut">'+esc(o.id)+' • '+esc(o.customer)+' • '+when(o.at)+'</small>'+
+     (o.target?'<br><small class="mut">إلى: <span dir="ltr">'+esc(o.target)+'</span></small>':'')+
+     (o.code?'<br><small class="mut">الكود/المرجع: <b dir="ltr">'+esc(o.code)+'</b></small>':'')+
+     (o.rejectReason?'<br><small class="mut">سبب الرفض: '+esc(o.rejectReason)+'</small>':'')+
+     '</span><span>'+money(o.price)+' '+badge(o.status)+'</span></div>';
+   if(o.status==="received"){
+     h+='<label for="code-'+o.id+'">'+(o.need==="none"?"الكود (إلزامي لبطاقات الكروت)":"مرجع التنفيذ")+'</label>'+
+        '<input id="code-'+o.id+'" dir="ltr" placeholder="CODE / REF">'+
+        '<div class="row" style="margin-top:12px"><button class="btn btnSm" onclick="fulfill(\''+o.id+'\')">✅ إتمام التنفيذ</button>'+
+        '<button class="btn btnRed btnSm" onclick="rejectOrder(\''+o.id+'\')">رفض بسبب</button></div>';
+   }
+   return h+'</div>';
+ }).join(""):'<p class="empty">ما فيش طلبات مطابقة.</p>';
+ // products
+ var pq=($("prodSearch").value||"").trim().toLowerCase(),pc=$("prodCat").value;
+ var prods=S.products.filter(function(p){
+   if(pc!=="all"&&p.cat!==pc)return false;
+   if(pq&&p.name.toLowerCase().indexOf(pq)<0)return false;
+   return true;
+ });
+ $("prodRows").innerHTML=prods.length?prods.map(function(p){
+   var m=p.price-p.cost;
+   return '<tr><td><b>'+esc(p.name)+'</b><br><small class="mut">'+esc(CATS[p.cat]||p.cat)+(p.hidden?' • <span class="badge out">مخفي</span>':'')+(p.stock===0?' • <span class="badge out">نفد</span>':p.stock<=3?' • <span class="badge low">منخفض</span>':'')+'</small></td>'+
+   '<td><input id="pr-'+p.id+'" type="number" min="0" step="0.5" value="'+p.price+'"></td>'+
+   '<td><input id="co-'+p.id+'" type="number" min="0" step="0.5" value="'+p.cost+'"></td>'+
+   '<td class="'+(m>=0?"pos":"neg")+'">'+money(m)+'</td>'+
+   '<td><input id="st-'+p.id+'" type="number" min="0" step="1" value="'+p.stock+'"></td>'+
+   '<td><button class="btn btn2 btnSm" onclick="toggleProd(\''+p.id+'\')">'+(p.hidden?"إظهار":"إخفاء")+'</button></td>'+
+   '<td><div class="row" style="flex-wrap:nowrap"><button class="btn btnSm" onclick="saveProd(\''+p.id+'\')">حفظ</button>'+
+   '<button class="btn btnRed btnSm" onclick="delProd(\''+p.id+'\')">حذف</button></div></td></tr>';
+ }).join(""):'<tr><td colspan="7" class="empty">ما فيش منتجات مطابقة.</td></tr>';
+ // coupons
+ $("couponList").innerHTML=S.coupons.length?S.coupons.map(function(c,i){
+   return '<div class="item"><div class="top"><span><b dir="ltr">'+esc(c.code)+'</b> — خصم '+c.off+'% <small class="mut">('+(c.scope==="all"?"كل المنتجات":esc(CATS[c.scope]||c.scope))+') '+esc(c.desc||"")+'</small></span>'+
+   '<span>'+(c.active?'<span class="badge ok">شغال</span>':'<span class="badge out">موقوف</span>')+'</span></div>'+
+   '<div class="row" style="margin-top:10px"><button class="btn btn2 btnSm" onclick="toggleCoupon('+i+')">'+(c.active?"إيقاف":"تشغيل")+'</button>'+
+   '<button class="btn btnRed btnSm" onclick="delCoupon('+i+')">حذف</button></div></div>';
+ }).join(""):'<p class="empty">ما فيش كوبونات بعد.</p>';
+ // banner + api (don't clobber focused inputs)
+ if(document.activeElement!==$("bnTitle"))$("bnTitle").value=S.banner.t;
+ if(document.activeElement!==$("bnText"))$("bnText").value=S.banner.x;
+ $("bnPrevT").textContent=S.banner.t;$("bnPrevX").textContent=S.banner.x;
+ if(document.activeElement!==$("apiName"))$("apiName").value=S.api.name||"";
+ if(document.activeElement!==$("apiUrl"))$("apiUrl").value=S.api.url||"";
+ $("apiStatus").innerHTML=S.api.linked?'<span class="badge ok">مربوط تجريبياً ✅</span> <span class="mut">'+esc(S.api.name||"")+'</span>':'<span class="badge low">غير مربوط</span>';
+ $("reportTxt").textContent=reportText();
+ save();
+}
+function reportText(){
+ var doneToday=S.orders.filter(function(o){return o.status==="done"&&today(o.doneAt||o.at);});
+ var sales=doneToday.reduce(function(a,o){return a+o.price;},0);
+ var profit=doneToday.reduce(function(a,o){return a+(o.price-o.cost);},0);
+ var pend=S.orders.filter(function(o){return o.status==="received";}).length;
+ var pendTop=S.topups.filter(function(t){return t.status==="pending";}).length;
+ var low=S.products.filter(function(p){return !p.hidden&&p.stock<=3;});
+ var lines=["📋 تقرير MIR CARD — "+new Date().toLocaleDateString("ar-u-nu-latn"),"بيانات تجريبية","",
+  "مبيعات منفذة اليوم: "+money(sales)+" ("+doneToday.length+" طلب)",
+  "أرباح تقديرية: "+money(profit),
+  "طلبات بانتظار التنفيذ: "+pend,
+  "طلبات شحن محفظة بانتظار الموافقة: "+pendTop];
+ if(low.length){lines.push("","⚠️ مخزون منخفض:");low.forEach(function(p){lines.push("- "+p.name+": "+p.stock);});}
+ return lines.join("\n");
+}
+function decideTopup(id,ok){
+ var t=S.topups.find(function(x){return x.id===id;});if(!t)return;
+ if(ok&&!confirm("تأكدت إن تحويل "+money(t.amount)+" وصلك فعلاً؟ الموافقة تضيفه لمحفظة الزبون."))return;
+ if(!ok&&!confirm("رفض طلب شحن المحفظة "+id+"؟"))return;
+ t.status=ok?"approved":"rejected";t.decidedAt=Date.now();render();
+ toast(ok?"انضاف الشحن لمحفظة الزبون ✅":"انرفض طلب الشحن");
+}
+function fulfill(id){
+ var o=S.orders.find(function(x){return x.id===id;});if(!o)return;
+ var code=($("code-"+id).value||"").trim();
+ if(o.need==="none"&&!code){toast("طلبات الكروت ما تتمش من غير كود");$("code-"+id).focus();return;}
+ if(!confirm("إتمام تنفيذ الطلب "+id+"؟"))return;
+ o.status="done";o.code=code;o.doneAt=Date.now();
+ var p=S.products.find(function(x){return x.name===o.name;});
+ if(p&&p.stock>0)p.stock--;
+ render();toast("تم تنفيذ الطلب ✅");
+}
+function rejectOrder(id){
+ var o=S.orders.find(function(x){return x.id===id;});if(!o)return;
+ var reason=prompt("سبب الرفض (يظهر للزبون):","");
+ if(reason===null)return;
+ if(!reason.trim()){toast("اكتب سبب الرفض الأول");return;}
+ if(!confirm("رفض الطلب "+id+" وإرجاع قيمته لمحفظة الزبون؟"))return;
+ o.status="rejected";o.rejectReason=reason.trim();o.doneAt=Date.now();render();
+ toast("انرفض الطلب وانرجعت قيمته للمحفظة");
+}
+function saveProd(id){
+ var p=S.products.find(function(x){return x.id===id;});if(!p)return;
+ var price=parseFloat($("pr-"+id).value),cost=parseFloat($("co-"+id).value),stock=parseInt($("st-"+id).value,10);
+ if(isNaN(price)||price<0||isNaN(cost)||cost<0||isNaN(stock)||stock<0){toast("راجع الأرقام: ما ينفعش قيم سالبة أو فاضية");return;}
+ p.price=price;p.cost=cost;p.stock=stock;render();toast("اتحفظ "+p.name+" ✅");
+}
+function toggleProd(id){
+ var p=S.products.find(function(x){return x.id===id;});if(!p)return;
+ p.hidden=!p.hidden;render();toast(p.hidden?"اختفى المنتج من المتجر":"ظهر المنتج في المتجر ✅");
+}
+function delProd(id){
+ var p=S.products.find(function(x){return x.id===id;});if(!p)return;
+ if(!confirm("حذف «"+p.name+"» نهائياً؟"))return;
+ S.products=S.products.filter(function(x){return x.id!==id;});render();toast("انحذف المنتج");
+}
+function addProduct(){
+ var name=$("npName").value.trim(),price=parseFloat($("npPrice").value),cost=parseFloat($("npCost").value),stock=parseInt($("npStock").value,10);
+ if(!name){toast("اكتب اسم المنتج");return;}
+ if(isNaN(price)||price<0||isNaN(cost)||cost<0||isNaN(stock)||stock<0){toast("راجع السعر والتكلفة والمخزون");return;}
+ S.products.unshift({id:"p"+Date.now(),name:name,cat:$("npCat").value,need:$("npNeed").value,price:price,cost:cost,stock:stock,hidden:false});
+ $("npName").value="";$("npPrice").value="";$("npCost").value="";$("npStock").value="";
+ render();toast("انضاف المنتج ✅");
+}
+function addCoupon(){
+ var code=$("cpCode").value.trim().toUpperCase(),off=parseInt($("cpOff").value,10);
+ if(!code){toast("اكتب كود الكوبون");return;}
+ if(isNaN(off)||off<1||off>50){toast("الخصم لازم يكون بين 1 و50%");return;}
+ if(S.coupons.some(function(c){return c.code===code;})){toast("الكود ده موجود أصلاً");return;}
+ S.coupons.unshift({code:code,off:off,scope:$("cpScope").value,desc:$("cpDesc").value.trim(),active:true});
+ $("cpCode").value="";$("cpOff").value="";$("cpDesc").value="";
+ render();toast("انضاف الكوبون ✅");
+}
+function toggleCoupon(i){S.coupons[i].active=!S.coupons[i].active;render();toast(S.coupons[i].active?"اشتغل الكوبون ✅":"اتوقف الكوبون");}
+function delCoupon(i){
+ if(!confirm("حذف كوبون "+S.coupons[i].code+"؟"))return;
+ S.coupons.splice(i,1);render();toast("انحذف الكوبون");
+}
+function saveBanner(){
+ S.banner.t=$("bnTitle").value.trim();S.banner.x=$("bnText").value.trim();
+ if(!S.banner.t){toast("اكتب عنوان البنر");return;}
+ render();toast("اتحفظ البنر ✅");
+}
+function saveApi(){
+ var name=$("apiName").value.trim(),url=$("apiUrl").value.trim(),key=$("apiKey").value.trim();
+ if(!name||!url){toast("كمّل اسم المزوّد ورابط الـAPI");return;}
+ if(!S.api.key&&!key){toast("اكتب مفتاح الربط");return;}
+ S.api.name=name;S.api.url=url;if(key)S.api.key=key;S.api.linked=true;
+ $("apiKey").value="";render();toast("اتحفظ ربط الـAPI ✅");
+}
+function testApi(){
+ if(!S.api.linked){toast("احفظ الربط الأول وبعدها اختبر");return;}
+ toast("الاتصال التجريبي ناجح ✅ الربط الحقيقي بعد شرح الـAPI من المزوّد");
+}
+function unlinkApi(){
+ if(!S.api.linked){toast("الربط مفصول أصلاً");return;}
+ if(!confirm("فصل ربط الـAPI وحذف المفتاح المحفوظ هنا؟"))return;
+ S.api.linked=false;S.api.key="";render();toast("اتفصل الربط وانحذف المفتاح");
+}
+function copyReport(){
+ var txt=reportText();
+ function fallback(){
+   var ta=document.createElement("textarea");ta.value=txt;document.body.appendChild(ta);
+   ta.select();try{document.execCommand("copy");toast("انسخ التقرير ✅ الصقه في واتساب");}catch(e){toast("انسخ التقرير يدوياً من الصندوق");}
+   ta.remove();
+ }
+ if(navigator.clipboard&&navigator.clipboard.writeText){
+   navigator.clipboard.writeText(txt).then(function(){toast("انسخ التقرير ✅ الصقه في واتساب");},fallback);
+ }else fallback();
+}
+function resetDemo(){
+ if(!confirm("إرجاع كل البيانات التجريبية زي ما كانت؟"))return;
+ S=seed();render();toast("رجعت البيانات التجريبية ✅");
+}
+render();
+</script>
+</body>
+</html>
